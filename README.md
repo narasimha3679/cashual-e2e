@@ -40,7 +40,6 @@ npm test
 
 ```ini
 BASE_URL=https://cashual.org
-APP_FRONTEND_DIR=../accounting/frontend
 E2E_EMAIL=you@example.com
 E2E_PASSWORD=...
 ```
@@ -166,7 +165,8 @@ and case folding — it is where `exact` bugs show up.
 
 This suite points at a live product with real data.
 
-- Never run write tests against `https://cashual.org`. Use a local frontend or a dedicated QA build.
+- Never run write tests with the real business account or against real business data. Use the
+  dedicated QA account and company; if a separate QA build exists, prefer it.
 - Write tests use a **dedicated QA account and company** — never the real business account.
 - No payroll runs, remittances, T4/ROE generation, or anything that sends email.
 - Every created record carries a marker prefix (for example `E2E-`) and is deleted in teardown, so a
@@ -189,9 +189,9 @@ This suite points at a live product with real data.
 
 Newest first. One line per change, added when the change lands.
 
-- **2026-11-26** — Extracted from the interview-prep monorepo into its own repo. CI draft paths
-  de-monorepo'd (`projects/cashual-e2e/` prefixes removed), `APP_FRONTEND_DIR` rebased to
-  `../accounting/frontend`, `auth/.gitkeep` added so the generated-session folder survives clone.
+- **2026-11-26** — Extracted from the interview-prep monorepo into its own repo. CI draft paths made
+  repo-relative (`projects/cashual-e2e/` prefixes removed), local-app scaffolding removed (the suite
+  targets deployed builds only), `auth/.gitkeep` added so the generated-session folder survives clone.
 - **2026-11-26** — `README.md` written; CI draft moved to `ci-drafts/` so it cannot be armed by
   accident. Suite re-verified: 2 passed (12.1s).
 - **2026-11-24** — `DashboardPage`, typed fixture, first green spec, `@smoke` tag, trace captured and

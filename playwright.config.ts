@@ -6,7 +6,6 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.BASE_URL;
 if (!baseURL) throw new Error('BASE_URL is missing — copy .env.example to .env');
 
-const appDir = path.resolve(__dirname, process.env.APP_FRONTEND_DIR ?? '../accounting/frontend');
 const storageState = path.resolve(__dirname, 'auth/standard.json');
 
 export default defineConfig({
