@@ -1,0 +1,8 @@
+node_modules/
+.env
+**/auth/*.json
+!auth/.gitkeep
+test-results/
+playwright-report/
+traces/
+reports/

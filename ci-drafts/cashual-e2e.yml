@@ -1,0 +1,94 @@
+name: cashual-e2e
+
+# Runs only when the suite changes, plus manual dispatch. Add a `schedule:` block later
+# if you want a nightly smoke against the deployed build.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'playwright.config.ts'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/cashual-e2e.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'playwright.config.ts'
+      - 'tsconfig.json'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+# A second push cancels the first. Never pay for a run nobody will read.
+concurrency:
+  group: cashual-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BASE_URL: https://cashual.org
+
+jobs:
+  quality:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      # 20 seconds, no browser. This is why the gate exists:
+      # a type error should never cost you a browser download.
+      - run: npm run typecheck
+
+  e2e:
+    name: E2E (deployed build)
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run suite
+        env:
+          E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
+          E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+        run: npm test
+
+      # Evidence must survive the runner. `!cancelled()` uploads after a failure too.
+      - name: Upload report and traces
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: cashual-playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            playwright-report
+            test-results
