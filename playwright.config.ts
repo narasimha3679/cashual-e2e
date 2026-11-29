@@ -6,7 +6,9 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.BASE_URL;
 if (!baseURL) throw new Error('BASE_URL is missing — copy .env.example to .env');
 
-const storageState = path.resolve(__dirname, 'auth/standard.json');
+const ownerStorageState = path.join(__dirname, 'auth/owner.json');
+const employeeStorageState = path.join(__dirname, 'auth/employee.json');
+
 
 export default defineConfig({
     testDir: './tests',
@@ -37,12 +39,21 @@ export default defineConfig({
             testMatch: /auth\.setup\.ts/,
         },
         {
-            name: 'chromium',
-            testDir: './tests/ui',
+            name: 'owner',
+            testDir: './tests/ui/owner',
             dependencies: ['setup'],
             use: {
                 ...devices['Desktop Chrome'],
-                storageState,
+                storageState: ownerStorageState,
+            },
+        },
+        {
+            name: 'employee',
+            testDir: './tests/ui/employee',
+            dependencies: ['setup'],
+            use: {
+                ...devices['Desktop Chrome'],
+                storageState: employeeStorageState,
             },
         },
     ]

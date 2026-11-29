@@ -1,4 +1,4 @@
-import { expect, test } from '../../src/fixtures/test';
+import { expect, test } from '../../../src/fixtures/test';
 
 test('company owner sees the cockpit', { tag: '@smoke' }, async ({ dashboardPage }) => {
   await dashboardPage.open();

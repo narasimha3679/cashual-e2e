@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:smoke": "playwright test --project=chromium --grep @smoke",
+    "test:smoke": "playwright test --project=owner --grep @smoke",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed",
     "auth": "playwright test --project=setup",
